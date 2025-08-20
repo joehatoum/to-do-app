@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Tasks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .task-item {
+            transition: all 0.3s ease;
+        }
+        
+        .task-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .completed {
+            opacity: 0.6;
+        }
+        
+        .completed .task-text {
+            text-decoration: line-through;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-out {
+            animation: slideOut 0.3s ease-out forwards;
+        }
+        
+        @keyframes slideOut {
+            to { opacity: 0; transform: translateX(100%); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-2xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">My Tasks</h1>
+            <p class="text-gray-600">Stay organized and get things done</p>
+        </div>
+        
+        <!-- Add Task Form -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <div class="flex gap-3">
+                <input 
+                    type="text" 
+                    id="taskInput" 
+                    placeholder="What needs to be done?"
+                    class="flex-1 px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                <button 
+                    onclick="addTask()" 
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors duration-200 whitespace-nowrap"
+                >
+                    Add Task
+                </button>
+            </div>
+        </div>
+        
+        <!-- Task Stats -->
+        <div class="bg-white rounded-xl shadow-lg p-4 mb-6">
+            <div class="flex justify-between items-center text-sm text-gray-600">
+                <span>Total: <span id="totalTasks" class="font-semibold text-gray-800">0</span></span>
+                <span>Completed: <span id="completedTasks" class="font-semibold text-green-600">0</span></span>
+                <span>Remaining: <span id="remainingTasks" class="font-semibold text-blue-600">0</span></span>
+            </div>
+        </div>
+        
+        <!-- Task List -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="p-6 border-b border-gray-100">
+                <h2 class="text-xl font-semibold text-gray-800">Your Tasks</h2>
+            </div>
+            <div id="taskList" class="divide-y divide-gray-100">
+                <!-- Tasks will be inserted here -->
+            </div>
+            <div id="emptyState" class="p-12 text-center text-gray-500 hidden">
+                <div class="text-6xl mb-4">📝</div>
+                <p class="text-lg font-medium mb-2">No tasks yet</p>
+                <p>Add your first task above to get started!</p>
+            </div>
+        </div>
+        
+        <!-- Clear Completed Button -->
+        <div class="text-center mt-6">
+            <button 
+                onclick="clearCompleted()" 
+                id="clearButton"
+                class="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-lg font-medium transition-colors duration-200 hidden"
+            >
+                Clear Completed Tasks
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+        let taskIdCounter = 1;
+
+        // Load tasks from localStorage on page load
+        function loadTasks() {
+            const savedTasks = localStorage.getItem('todoTasks');
+            if (savedTasks) {
+                tasks = JSON.parse(savedTasks);
+                // Ensure we have the highest ID for new tasks
+                taskIdCounter = tasks.length > 0 ? Math.max(...tasks.map(t => t.id)) + 1 : 1;
+            }
+            renderTasks();
+        }
+
+        // Save tasks to localStorage
+        function saveTasks() {
+            localStorage.setItem('todoTasks', JSON.stringify(tasks));
+        }
+
+        // Add new task
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const taskText = input.value.trim();
+            
+            if (taskText === '') {
+                input.focus();
+                return;
+            }
+            
+            const newTask = {
+                id: taskIdCounter++,
+                text: taskText,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            tasks.unshift(newTask); // Add to beginning of array
+            input.value = '';
+            saveTasks();
+            renderTasks();
+            input.focus();
+        }
+
+        // Toggle task completion
+        function toggleTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        // Delete task
+        function deleteTask(taskId) {
+            const taskElement = document.querySelector(`[data-task-id="${taskId}"]`);
+            taskElement.classList.add('slide-out');
+            
+            setTimeout(() => {
+                tasks = tasks.filter(t => t.id !== taskId);
+                saveTasks();
+                renderTasks();
+            }, 300);
+        }
+
+        // Clear all completed tasks
+        function clearCompleted() {
+            const completedTasks = document.querySelectorAll('.completed');
+            completedTasks.forEach(task => task.classList.add('slide-out'));
+            
+            setTimeout(() => {
+                tasks = tasks.filter(t => !t.completed);
+                saveTasks();
+                renderTasks();
+            }, 300);
+        }
+
+        // Render all tasks
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            const emptyState = document.getElementById('emptyState');
+            const clearButton = document.getElementById('clearButton');
+            
+            // Update stats
+            updateStats();
+            
+            if (tasks.length === 0) {
+                taskList.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                clearButton.classList.add('hidden');
+                return;
+            }
+            
+            emptyState.classList.add('hidden');
+            
+            // Show/hide clear button based on completed tasks
+            const hasCompleted = tasks.some(t => t.completed);
+            clearButton.classList.toggle('hidden', !hasCompleted);
+            
+            taskList.innerHTML = tasks.map(task => `
+                <div class="task-item p-4 flex items-center gap-4 ${task.completed ? 'completed' : ''} fade-in" data-task-id="${task.id}">
+                    <button 
+                        onclick="toggleTask(${task.id})"
+                        class="flex-shrink-0 w-5 h-5 rounded-full border-2 ${task.completed ? 'bg-green-500 border-green-500' : 'border-gray-300 hover:border-green-400'} transition-colors duration-200 flex items-center justify-center"
+                    >
+                        ${task.completed ? '<svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>' : ''}
+                    </button>
+                    
+                    <span class="task-text flex-1 text-gray-800 ${task.completed ? 'text-gray-500' : ''}">${task.text}</span>
+                    
+                    <button 
+                        onclick="deleteTask(${task.id})"
+                        class="flex-shrink-0 text-gray-400 hover:text-red-500 transition-colors duration-200 p-1"
+                        title="Delete task"
+                    >
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Update task statistics
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const remaining = total - completed;
+            
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('remainingTasks').textContent = remaining;
+        }
+
+        // Handle Enter key in input
+        document.getElementById('taskInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        // Load tasks when page loads
+        document.addEventListener('DOMContentLoaded', loadTasks);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9722f38ce2c5e1a6',t:'MTc1NTcwNDAzMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

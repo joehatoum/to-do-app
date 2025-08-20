@@ -1,0 +1,64 @@
+
+
+Core Features
+
+Add Tasks
+: Type in the input field and press Enter or click "Add Task"
+Mark Complete
+: Click the circle button next to any task to check it off
+Delete Tasks
+: Click the X button to remove individual tasks
+Clear Completed
+: Remove all finished tasks at once with one button
+Persistent Storage
+: All tasks automatically save to your browser's local storage
+Visual Design
+
+Modern Layout
+: Clean white cards on a blue gradient background
+Professional Typography
+: Uses Inter font for excellent readability
+Responsive Design
+: Works perfectly on desktop, tablet, and mobile
+Smooth Animations
+: Tasks fade in when added, slide out when deleted
+Visual Feedback
+: Hover effects and color changes for better user experience
+User Interface Elements
+
+Header
+: App title and motivational subtitle
+Input Section
+: Large text field with prominent "Add Task" button
+Statistics Bar
+: Shows total, completed, and remaining task counts
+Task List
+: Organized list with checkboxes and delete buttons
+Empty State
+: Friendly message when no tasks exist
+Technical Implementation
+
+HTML Structure
+: Semantic markup with proper accessibility
+CSS Styling
+: Tailwind CSS framework with custom animations
+JavaScript Functionality
+: Complete CRUD operations (Create, Read, Update, Delete)
+Local Storage
+: Browser-based persistence - no server required
+Event Handling
+: Keyboard shortcuts (Enter key) and click interactions
+Key JavaScript Functions
+
+addTask()
+ - Creates new tasks
+toggleTask()
+ - Marks tasks complete/incomplete
+deleteTask()
+ - Removes individual tasks
+clearCompleted()
+ - Bulk removes finished tasks
+saveTasks()
+ - Persists data to local storage
+loadTasks()
+ - Retrieves saved data on page load
